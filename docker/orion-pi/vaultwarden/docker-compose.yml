@@ -1,20 +1,18 @@
-# Vaultwarden on the Raspberry Pi (deployed as a Portainer stack)
-# Secrets live in .env, which is NOT committed. See .env.example.
-# TODO Emil: compare with your actual stack in Portainer and adjust
+# Vaultwarden on the Raspberry Pi (Portainer stack)
+# ADMIN_TOKEN is an Argon2 hash kept in .env, which is NOT committed. See .env.example.
 
 services:
   vaultwarden:
     image: vaultwarden/server:latest
     container_name: vaultwarden
     restart: unless-stopped
-    environment:
-      DOMAIN: ${VW_DOMAIN}
-      SIGNUPS_ALLOWED: "false"
-      INVITATIONS_ALLOWED: "false"
-      ADMIN_TOKEN: ${VW_ADMIN_TOKEN}
-      WEBSOCKET_ENABLED: "true"
-      LOG_LEVEL: warn
-    volumes:
-      - ./data:/data
     ports:
-      - "8080:80"   # only reachable via the reverse proxy
+      - "8080:80"   # only reached through the reverse proxy
+    volumes:
+      - /home/docker/vaultwarden:/data
+      - /home/docker/vaultwarden/logs:/data/logs
+    environment:
+      - ADMIN_TOKEN=${VW_ADMIN_TOKEN}
+      - SIGNUPS_ALLOWED=false
+      - WEBSOCKET_ENABLED=true
+      - LOG_FILE=/data/logs/vaultwarden.log

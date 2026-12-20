@@ -105,5 +105,5 @@ flowchart LR
 ```
 
 - Two AdGuard Home instances on different hardware. If the Unraid server goes down, DNS keeps working.
-- Both run as containers with their own IP on the server network.
+- The primary runs on Unraid with its own IP on the server network (`br0`). The secondary runs on the Raspberry Pi with published ports on the Pi's IP.
 - Local DNS rewrites for internal services.

@@ -44,7 +44,7 @@ A small, always-on Docker host managed with Portainer CE.
 | Stack | Purpose |
 |---|---|
 | Vaultwarden | Self-hosted password manager (Bitwarden-compatible) |
-| AdGuard Home | Secondary DNS |
+| AdGuard Home | Secondary DNS, on the Pi's own IP |
 
 Wired only. Wi-Fi is disabled so the Pi can't end up on two networks at once.
 
