@@ -1,0 +1,21 @@
+# Secrets: never commit
+.env
+*.env
+!*.env.example
+*.key
+*.pem
+*.crt
+rclone.conf
+secrets/
+
+# Container data
+**/data/
+**/conf/
+**/work/
+**/config/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp

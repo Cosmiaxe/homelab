@@ -1,0 +1,25 @@
+# Secondary AdGuard Home on the Raspberry Pi (Portainer stack)
+# Gets its own IP on the server network through macvlan, so clients can use it directly.
+# TODO Emil: compare with your actual stack in Portainer and adjust
+
+services:
+  adguard:
+    image: adguard/adguardhome:latest
+    container_name: adguard-secondary
+    restart: unless-stopped
+    volumes:
+      - ./work:/opt/adguardhome/work
+      - ./conf:/opt/adguardhome/conf
+    networks:
+      dmz:
+        ipv4_address: ${ADGUARD_IP}
+
+networks:
+  dmz:
+    driver: macvlan
+    driver_opts:
+      parent: eth0
+    ipam:
+      config:
+        - subnet: ${DMZ_SUBNET}
+          gateway: ${DMZ_GATEWAY}

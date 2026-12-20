@@ -1,0 +1,20 @@
+# Vaultwarden on the Raspberry Pi (deployed as a Portainer stack)
+# Secrets live in .env, which is NOT committed. See .env.example.
+# TODO Emil: compare with your actual stack in Portainer and adjust
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${VW_DOMAIN}
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "false"
+      ADMIN_TOKEN: ${VW_ADMIN_TOKEN}
+      WEBSOCKET_ENABLED: "true"
+      LOG_LEVEL: warn
+    volumes:
+      - ./data:/data
+    ports:
+      - "8080:80"   # only reachable via the reverse proxy
