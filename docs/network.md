@@ -32,26 +32,56 @@ Tuning that fixed coverage issues in an old apartment with thick walls: 6 GHz of
 
 ## Zone-based firewall
 
-The gateway uses zones rather than per-VLAN rule lists. The default is to block, and everything else is an explicit policy.
+The gateway uses zones rather than per-VLAN rule lists. Each zone pair has a default action, and custom policies add narrow exceptions on top.
 
-| From \ To | Internal | DMZ | IoT | Guest | Clients | Internet |
-|---|---|---|---|---|---|---|
-| **Internal** | – | Allow | Allow | Block | Allow | Allow |
-| **DMZ** | Block | – | Block | Block | Block | Allow |
-| **IoT** | Block | Block¹ | – | Block | Block | Allow |
-| **Guest** | Block | Block | Block | – | Block | Allow |
-| **Clients** | Block | Allow² | Block | Block | – | Allow |
+| Zone | Networks |
+|---|---|
+| Internal | Management / trusted devices |
+| DMZ | Servers |
+| Clients | Phones, tablets, laptops |
+| IoT | TV, smart home |
+| Hotspot | Guest Wi-Fi |
+| VPN | WireGuard remote access |
+| External | Internet |
+| Gateway | The gateway itself |
 
-¹ Exception: the TV may reach Plex on its media port.
-² Limited to the services clients actually use.
+### Zone matrix
 
-<!-- TODO Emil: check the matrix against your actual policies in UniFi before publishing -->
+**Allow** = may open new connections · **Return** = only replies to connections started from the other side · **Block** = nothing
+
+| From \ To | Internal | External | Gateway | VPN | Hotspot | DMZ | Clients | IoT |
+|---|---|---|---|---|---|---|---|---|
+| **Internal** | Allow | Allow | Allow | Allow | Block | Allow | Allow | Allow |
+| **VPN** | Allow | Allow | Allow | Allow | Block | Allow | Allow | Allow |
+| **Clients** | Return | Allow¹ | Block² | Return | Block | Allow | Block³ | Allow |
+| **IoT** | Block | Allow¹ | Block² | Block | Block | Block⁴ | Return | Block³ |
+| **DMZ** | Return | Allow | Block | Return | Block | Block | Return | Block |
+| **Hotspot** | Block | Allow | Portal only | Block | Block | Block | Block | Block |
+| **External** | Return | Return | Return | Return | Return | Return⁵ | Return | Return |
+
+¹ Except DNS to anything other than my own resolvers (see below).
+² Except the "GW basics" port group: DHCP, NTP and mDNS.
+³ Devices in the same zone cannot talk to each other (client isolation).
+⁴ Except two explicit holes: DNS to the two AdGuard servers, and the TV to Plex.
+⁵ Except the published services: HTTPS from Cloudflare's IP ranges only, and Plex.
+
+What this gives:
+
+- **The DMZ can never start a connection** into Internal, Clients or the VPN. If a server is compromised, it can't reach my devices. It can't reach the gateway's own services either.
+- **IoT is locked down.** It can reach the internet and exactly two internal services. Everything else, including other IoT devices, is blocked.
+- **Clients are isolated from each other**, but can use the servers in the DMZ and control IoT devices (casting, smart home apps).
+- **Guests only get internet**, after the guest portal.
+- **Internal and VPN are the trusted zones.** Remote access over WireGuard is treated the same as being at home.
 
 ### Custom policies
 
-- **Gateway basics:** a port group for DHCP (67), NTP (123) and mDNS (5353) so every zone can still use the gateway's basic services.
-- **DNS enforcement:** DNS (53) and DNS-over-TLS (853) are only allowed towards my own AdGuard servers. Everything else on those ports is blocked, so devices with hardcoded DNS cannot bypass filtering.
-- **Inbound HTTPS:** the WAN forward for 443 only accepts Cloudflare's IP ranges.
+| Policy | Zones | What it does |
+|---|---|---|
+| Block DNS bypass | Internal, Clients, IoT → External | Blocks DNS (53) and DNS-over-TLS (853) to anything on the internet, so devices with hardcoded DNS can't skip filtering |
+| Allow GW basics | Clients, IoT → Gateway | DHCP (67), NTP (123), mDNS (5353) |
+| Allow DNS to AdGuard | IoT → DMZ | DNS only, to the two AdGuard servers |
+| Allow TV to Plex | IoT → DMZ | One device (matched by MAC), one port, one server |
+| Published HTTPS | External → DMZ | Only from Cloudflare's IP ranges |
 
 ## Threat management
 

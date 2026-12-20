@@ -13,11 +13,11 @@ I work in infrastructure and network operations during the day (Cisco ISE, Catal
 | Area | What runs here |
 |---|---|
 | **Network** | UniFi Cloud Gateway Max, USW-Lite-8-PoE, U7 Pro AP |
-| **Segmentation** | 5 networks (Internal, DMZ, IoT, Guest, Clients) with a zone-based firewall |
+| **Segmentation** | 5 networks + VPN in 8 firewall zones, default-deny between zones |
 | **Security** | IPS/IDS (notify and block), honeypot, region blocking, DNS-bypass blocking, Cloudflare-only inbound HTTPS |
 | **Compute** | Unraid server (i5-14400, 32 GB) and a Raspberry Pi Docker host |
 | **DNS** | Two AdGuard Home instances for filtering and local name resolution |
-| **Remote access** | Cloudflare reverse proxy, Nginx Proxy Manager, Tailscale |
+| **Remote access** | WireGuard VPN on the gateway, Tailscale, Cloudflare reverse proxy + Nginx Proxy Manager |
 | **Backup** | Scheduled offsite backups with rclone, sensitive files encrypted with Cryptomator |
 
 ## Topology
@@ -81,8 +81,8 @@ More: [docs/services.md](docs/services.md)
 
 ## Design choices
 
-- **Everything that is exposed sits in the DMZ.** Clients and IoT can reach specific services there, but the DMZ cannot initiate connections into the trusted networks.
-- **IoT is blocked from everything by default.** Only explicit exceptions, for example the TV reaching Plex.
+- **Everything that is exposed sits in the DMZ.** Clients can reach services there, but the DMZ cannot initiate connections into Internal, Clients or VPN, and cannot reach the gateway itself.
+- **IoT is blocked from everything by default.** Only two explicit holes: DNS to my resolvers, and the TV to Plex. IoT devices are isolated from each other too.
 - **All DNS goes through my own resolvers.** Devices that try to use their own DNS servers (port 53/853) are blocked, so filtering cannot be bypassed.
 - **Inbound HTTPS only from Cloudflare.** The WAN port forward only accepts Cloudflare's published IP ranges.
 - **Narrow exceptions.** When the IPS blocked a legitimate service, I suppressed the single signature instead of excluding the host. See the write-up below.
