@@ -18,7 +18,7 @@ I work in infrastructure and network operations during the day (Cisco ISE, Catal
 | **Compute** | Unraid server (i5-14400, 32 GB) and a Raspberry Pi Docker host |
 | **DNS** | Two AdGuard Home instances for filtering and local name resolution |
 | **Remote access** | WireGuard VPN on the gateway, Tailscale, Cloudflare reverse proxy + Nginx Proxy Manager |
-| **Backup** | Scheduled offsite backups with rclone, sensitive files encrypted with Cryptomator |
+| **Backup** | Encrypted, verified offsite backups with rclone (+ Discord alerts), Cryptomator for personal files |
 
 ## Topology
 
@@ -96,7 +96,7 @@ Real problems I have run into and how I found the cause:
 
 ## Backup
 
-Scheduled offsite backups with rclone, plus a Cryptomator vault for sensitive files. See [docs/backup.md](docs/backup.md) and [scripts/backup](scripts/backup).
+Monthly encrypted offsite backups with rclone `crypt`, verified with `cryptcheck` before old backups are pruned, with Discord notifications. See [docs/backup.md](docs/backup.md) and [scripts/backup](scripts/backup).
 
 ## Roadmap
 
