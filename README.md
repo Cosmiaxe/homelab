@@ -12,7 +12,7 @@ I work in infrastructure and network operations during the day (Cisco ISE, Catal
 
 | Area | What runs here |
 |---|---|
-| **Network** | UniFi Cloud Gateway Max, USW-Lite-8-PoE, U7 Pro AP |
+| **Network** | UniFi Cloud Gateway Max, USW-Lite-8-PoE, U7 Pro + U7 Lite access points |
 | **Segmentation** | 5 networks + VPN in 8 firewall zones, default-deny between zones |
 | **Security** | IPS/IDS (notify and block), honeypot, region blocking, DNS-bypass blocking, Cloudflare-only inbound HTTPS |
 | **Compute** | Unraid server (i5-14400, 32 GB) and a Raspberry Pi Docker host |
@@ -28,7 +28,7 @@ flowchart TB
     cf[Cloudflare<br/>DNS + proxy]
     gw[UniFi Cloud Gateway Max<br/>Zone-based firewall · IPS/IDS]
     sw[USW-Lite-8-PoE]
-    ap[U7 Pro AP]
+    ap[U7 Pro + U7 Lite APs]
 
     internet --- cf --- gw
     gw --- sw
@@ -105,4 +105,4 @@ Monthly encrypted offsite backups with rclone `crypt`, verified with `cryptcheck
 - [ ] QoS so gaming traffic is prioritised over bulk downloads
 - [ ] Home Assistant (energy prices, UniFi/Unraid/AdGuard integrations, notifications)
 - [ ] Wazuh at home for log collection and detection rules
-- [ ] Second access point for better coverage
+- [x] Second access point for better coverage (U7 Lite, ceiling-mounted, own Cat 6A run)

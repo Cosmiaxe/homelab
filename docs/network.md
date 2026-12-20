@@ -6,9 +6,14 @@
 |---|---|
 | UniFi Cloud Gateway Max | Router, zone-based firewall, IPS/IDS, DHCP |
 | UniFi USW-Lite-8-PoE | Core switch, powers the access point |
-| UniFi U7 Pro | Wi-Fi access point |
+| UniFi U7 Pro | Wi-Fi access point (living room) |
+| UniFi U7 Lite | Second access point, ceiling-mounted, PoE |
 
-Switch ports: uplink to the gateway, PoE to the AP, and wired connections for the servers.
+Switch ports: uplink to the gateway, PoE to the access points, and wired connections for the servers.
+
+### Second access point
+
+The original AP couldn't cover the whole apartment through old, thick walls. I ran a new **Cat 6A** cable through two walls, terminated both ends myself, and ceiling-mounted a **U7 Lite** powered over PoE.
 
 ## Networks
 
