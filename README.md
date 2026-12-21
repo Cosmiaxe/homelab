@@ -74,6 +74,7 @@ Details: [docs/network.md](docs/network.md)
 | Netdata | Unraid | Host and container monitoring |
 | Tailscale | Unraid | Remote access without opening ports |
 | AdGuard Home | Unraid + Pi | DNS filtering, two instances for redundancy |
+| Opskrifter | Unraid | Self-built recipe app (FastAPI + SQLite), LAN/VPN only. [Code](docker/unraid/opskrifter) |
 | Vaultwarden | Pi | Self-hosted password manager |
 | Portainer CE | Pi | Container management |
 

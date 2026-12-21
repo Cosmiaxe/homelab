@@ -1,0 +1,19 @@
+# Opskrifter – self-built recipe app on Unraid (Compose Manager, "External folder" = this directory)
+# LAN/VPN only: no port forward, no reverse-proxy exposure to the internet.
+# Optional settings live in .env, which is NOT committed. See .env.example.
+
+services:
+  opskrifter:
+    build: .
+    image: opskrifter:latest
+    container_name: opskrifter
+    restart: unless-stopped
+    ports:
+      - "8085:8080"
+    volumes:
+      - /mnt/user/appdata/opskrifter:/data
+    environment:
+      - TZ=Europe/Copenhagen
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}   # optional: AI import of PDFs/images/English recipes
+      - AUTH_USER=${AUTH_USER:-}                   # optional: HTTP Basic login
+      - AUTH_PASS=${AUTH_PASS:-}

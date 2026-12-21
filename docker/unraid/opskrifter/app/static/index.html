@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mine opskrifter</title>
+<meta name="description" content="En personlig opskriftssamling, der samler links til opskrifter på nettet i kategorier som aftensmad, bagværk, pizza og tilbehør. Man kan søge, filtrere, markere favoritter, åbne hver opskrift med ingredienser og fremgangsmåde, skalere antal personer, og tilføje nye opskrifter fra et link, en PDF eller et billede. Ligner en digital kogebog eller en bogmærkesamling med paprikarødt hoved og kort.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#17110e);--card:light-dark(#fff,#221a16);--ink:light-dark(#22160f,#f6ece3);--mute:light-dark(#76655a,#b9a698);--line:light-dark(#eadccd,#3a2d26);--red:light-dark(#c8361b,#a92c15);--sun:#f4c542;--onred:#fff8f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:var(--onred);padding:28px 0 0;position:relative;overflow:hidden}
+header .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(36px,6vw,56px);font-weight:900}
+header p{margin:6px 0 0;opacity:.9}
+.plate{position:absolute;right:-60px;top:-70px;width:280px;opacity:.16;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding-bottom:18px}
+.bar input{flex:1 1 260px;height:48px;border-radius:12px;border:0;padding:0 16px;background:var(--onred);color:#22160f}
+.btn{height:48px;border-radius:12px;border:0;padding:0 18px;font-weight:700;background:var(--sun);color:#22160f}
+.btn.ghost{background:transparent;color:var(--onred);border:2px solid color-mix(in srgb,var(--onred) 55%,transparent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:var(--onred);padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;opacity:.85}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs small{font-weight:500;opacity:.7;margin-left:4px}
+</style>
+<header>
+  <svg class="plate" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="#fff" stroke-width="8"/><circle cx="100" cy="100" r="62" fill="none" stroke="#fff" stroke-width="4"/><path d="M40 20v60M30 20v40c0 10 20 10 20 0V20M160 20c-12 10-14 40 0 50v60" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Mine opskrifter</h1><p id="count">Henter opskrifter…</p></div>
+    </div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Søg i opskrifter, fx kylling eller cookies" aria-label="Søg">
+      <button class="btn" id="addBtn">+ Tilføj opskrift</button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Kategorier"></nav>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 60px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;color:var(--mute)}
+.tools label{display:flex;gap:8px;align-items:center;min-height:44px}
+.tools select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:6px}
+.card .cat{font-size:13px;color:var(--mute)}
+.card h3{font-size:20px;font-weight:700}
+.card h3 button{all:unset;cursor:pointer;color:inherit}
+.card h3 button:hover{text-decoration:underline;text-decoration-color:var(--red)}
+.card h3 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.card .site{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.card .note{font-size:14px;margin:2px 0 0;white-space:pre-wrap}
+.card .row{display:flex;gap:4px;margin-top:auto;padding-top:6px}
+.ib{width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center}
+.ib:hover{background:color-mix(in srgb,var(--line) 60%,transparent);color:var(--ink)}
+.ib.on{color:var(--red)}
+.ib svg{width:22px;height:22px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin-top:28px}
+</style>
+<main class="wrap">
+  <div class="tools">
+    <span id="shown"></span>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <label><input type="checkbox" id="favOnly"> Kun favoritter</label>
+      <label>Sortér <select id="sort"><option value="az">A–Å</option><option value="new">Nyeste først</option></select></label>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden></p>
+  <p class="hint">Tip: Tryk på en opskrift for at se ingredienser og fremgangsmåde. Ny opskrift? Tryk <b>Tilføj opskrift</b> og indsæt linket – så udfylder siden resten.</p>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog h2{font-size:26px}
+dialog label{display:grid;gap:4px;font-weight:500;font-size:14px}
+dialog input,dialog select,dialog textarea{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+dialog textarea{height:80px;padding:10px 12px;resize:vertical}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.acts .btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.acts .btn.del{background:transparent;color:var(--red);margin-right:auto;border:1px solid var(--line)}
+.err{color:var(--red);font-size:14px;margin:0}
+.auto{display:grid;gap:8px;background:color-mix(in srgb,var(--sun) 22%,transparent);border-radius:14px;padding:14px}
+.auto span{font-size:14px;color:var(--mute)}
+.auto input[type=file]{height:auto;padding:10px;background:var(--card)}
+.auto textarea{height:70px}
+.auto .btn{justify-self:start}
+#aStat{margin:0;font-size:14px;font-weight:500}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1}
+</style>
+<style>
+#view{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
+#view .vbar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+#view .vbar .wrap{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:60px}
+.back{height:44px;border:0;background:transparent;font-weight:700;color:var(--red);padding:0 8px;border-radius:10px}
+.vhead{text-align:center;padding:36px 0 8px}
+.vhead .cat{color:var(--mute);font-size:14px}
+.vhead h1{font-size:clamp(36px,7vw,72px);color:var(--red);font-weight:700;margin:6px 0 18px}
+.serv{display:inline-flex;align-items:center;gap:10px;font-size:17px}
+.serv button{width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:20px;line-height:1}
+.serv output{min-width:44px;height:40px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:10px;font-weight:700;font-size:18px}
+.times{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;margin:28px 0 8px;color:var(--mute)}
+.times b{color:var(--ink);font-weight:700}
+.vbody{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:40px 64px;padding:32px 0 80px}
+@media(max-width:760px){.vbody{grid-template-columns:minmax(0,1fr)}}
+.vbody h2{font-size:clamp(30px,4vw,44px);padding-bottom:14px;border-bottom:1.5px solid var(--ink);margin-bottom:20px}
+.vbody h4{margin:22px 0 8px;font-size:16px}
+.ing{list-style:none;padding:0;margin:0}
+.ing li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.ing li label{display:flex;gap:10px;align-items:baseline;cursor:pointer}
+.ing input{width:18px;height:18px;accent-color:var(--red);flex:none;transform:translateY(3px)}
+.ing input:checked+span{text-decoration:line-through;color:var(--mute)}
+.stp{padding-left:22px;margin:0}
+.stp li{margin:0 0 14px;padding-left:4px}
+.stp li::marker{color:var(--red);font-weight:700}
+.src{font-size:14px;color:var(--mute);margin-top:30px}
+.src a{color:var(--mute)}
+.none{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--mute)}
+.vnote{max-width:640px;margin:18px auto 0;background:color-mix(in srgb,var(--sun) 25%,transparent);border-radius:12px;padding:12px 16px;white-space:pre-wrap}
+</style>
+<section id="view" hidden aria-label="Opskrift">
+  <div class="vbar"><div class="wrap"><button class="back" id="vBack">← Alle opskrifter</button><span style="display:flex;gap:4px"><button class="ib" id="vFav" aria-label="Favorit"></button><button class="ib" id="vEdit" aria-label="Redigér"></button></span></div></div>
+  <div class="wrap" id="vMain"></div>
+</section>
+
+<dialog id="dlg">
+  <form id="frm">
+    <h2 id="dlgTitle">Tilføj opskrift</h2>
+    <div class="auto" id="auto">
+      <b>Hent opskrift automatisk</b>
+      <span>Indsæt linket til opskriften og tryk Hent. Siden udfylder felterne nedenfor, og du tjekker dem før du gemmer.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="aUrl" type="url" placeholder="https://…" aria-label="Link til opskriften" style="flex:1 1 220px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px"><button type="button" class="btn" id="aUrlGo">Hent</button></div>
+      <div id="aiBox" hidden style="display:grid;gap:8px">
+        <span>…eller vælg en PDF, et billede (skærmbillede, foto af en seddel) eller indsæt teksten:</span>
+        <input type="file" id="aFile" accept="application/pdf,image/*" aria-label="PDF eller billede af opskriften">
+        <textarea id="aText" placeholder="Indsæt teksten fra opskriften her"></textarea>
+        <button type="button" class="btn" id="aGo">Læs opskrift</button>
+      </div>
+      <p id="aStat" role="status" hidden></p>
+    </div>
+    <label>Link til opskriften (valgfri)<input id="fUrl" type="url" placeholder="https://…"></label>
+    <label>Navn<input id="fTitle" required placeholder="Fx Lasagne med ricotta"></label>
+    <label>Kategori<select id="fCat"></select></label>
+    <label id="newCatL" hidden>Ny kategori<input id="fNewCat" placeholder="Fx Morgenmad"></label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px">
+      <label>Personer<input id="fServ" type="number" min="1" inputmode="numeric"></label>
+      <label>Forberedelse (min)<input id="fPrep" type="number" min="0" inputmode="numeric"></label>
+      <label>I alt (min)<input id="fTotal" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <label>Ingredienser – én pr. linje, overskrift med # foran<textarea id="fIng" style="height:160px" placeholder="# Dej&#10;500 g hvedemel&#10;2 tsk salt&#10;# Fyld&#10;200 g ost"></textarea></label>
+    <label>Fremgangsmåde – ét trin pr. linje, overskrift med # foran<textarea id="fSteps" style="height:160px" placeholder="Tænd ovnen på 200 °C.&#10;Bland mel og salt."></textarea></label>
+    <label>Note (valgfri)<textarea id="fNote" placeholder="Fx halv mængde chili, 25 min i ovnen"></textarea></label>
+    <p class="err" id="fErr" hidden></p>
+    <div class="acts">
+      <button type="button" class="btn del" id="fDel" hidden>Slet</button>
+      <button type="button" class="btn sec" id="fCancel">Annullér</button>
+      <button class="btn" id="fSave">Gem</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="delDlg">
+  <form method="dialog" style="gap:16px">
+    <h2>Slet opskrift?</h2>
+    <p id="delTxt" style="margin:0"></p>
+    <div class="acts"><button class="btn sec" value="no">Behold</button><button class="btn" value="yes" style="background:var(--red);color:#fff">Slet</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const BASE=["Aftensmad","Bagværk & dessert","Pizza","Tilbehør & saucer"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>/^https:\/\//i.test(u)?u:"";
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return""}};
+const norm=u=>String(u||"").trim().replace(/^http:\/\//i,"https://").replace(/#.*$/,"").replace(/\/$/,"");
+let items=[],db=null,cat="Alle",editId=null,loaded=false;
+try{const s=JSON.parse(localStorage.getItem("op-view")||"{}");if(s.cat)cat=s.cat;if(s.sort)$("sort").value=s.sort;if(s.fav)$("favOnly").checked=true}catch{}
+const saveView=()=>{try{localStorage.setItem("op-view",JSON.stringify({cat,sort:$("sort").value,fav:$("favOnly").checked}))}catch{}};
+
+const ic={
+ star:'<svg viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>'
+};
+
+const hasBody=i=>(i.ingredients||[]).some(g=>g.items?.length)||(i.steps||[]).some(g=>g.items?.length);
+const fmtMin=m=>{m=+m;if(!m)return"";const h=Math.floor(m/60),r=m%60;return h?`${h} t.${r?` ${r} min.`:""}`:`${r} min.`};
+/* --- scaling --- */
+const FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3};
+const NUM=/^(\d+\/\d+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?/;
+const pv=s=>(s.match(/\d+\/\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔]/g)||[]).reduce((a,x)=>a+(x.includes("/")?(([p,q])=>p/q)(x.split("/").map(Number)):(FR[x]??parseFloat(x.replace(",",".")))),0);
+function fmtNum(x){if(x>=10)return String(Math.round(x));const w=Math.floor(x),f=x-w;const F=[[0,""],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];let b=F[0];for(const c of F)if(Math.abs(c[0]-f)<Math.abs(b[0]-f))b=c;if(Math.abs(b[0]-f)<.04){const W=w+(b[0]===1?1:0);return (W||!b[1]?String(W):"")+b[1]}return String(Math.round(x*10)/10).replace(".",",")}
+function scaleLine(t,k){if(k===1)return t;const m=t.match(NUM);if(!m)return t;const a=pv(m[1]);if(!a)return t;let out=fmtNum(a*k);if(m[2])out+="-"+fmtNum(pv(m[2])*k);return out+t.slice(m[0].length)}
+let viewId=null,viewServ=null;
+function renderView(){
+  const i=items.find(x=>x.id===viewId);
+  if(!i){if(loaded)closeView();return}
+  const base=+i.servings||0,s=viewServ??base,k=base?s/base:1,u=safe(i.url);
+  $("vEdit").innerHTML=ic.edit;$("vFav").className="ib"+(i.fav?" on":"");$("vFav").innerHTML=ic.star.replace("FILL",i.fav?"currentColor":"none");$("vFav").setAttribute("aria-pressed",!!i.fav);
+  const ing=(i.ingredients||[]).filter(g=>g.items?.length),st=(i.steps||[]).filter(g=>g.items?.length);
+  const t=[["Forberedelse",i.prep],["Tilberedning",i.cook],["I alt",i.total]].filter(x=>+x[1]);
+  $("vMain").innerHTML=`<div class="vhead"><span class="cat">${esc(i.category)}</span><h1>${esc(i.title)}</h1>
+    ${base?`<div class="serv">Opskrift til <button id="sMinus" aria-label="Færre personer">−</button><output id="sOut">${s}</output><button id="sPlus" aria-label="Flere personer">+</button> personer</div>`:""}
+    ${t.length||i.timeNote?`<div class="times">${t.map(x=>`<span><b>${x[0]}</b> ${esc(fmtMin(x[1]))}</span>`).join("")}${i.timeNote?`<span><b>Bemærk</b> ${esc(i.timeNote)}</span>`:""}</div>`:""}
+    ${i.note?`<p class="vnote">${esc(i.note)}</p>`:""}</div>
+    <div class="vbody">${hasBody(i)?`<div><h2>Ingredienser</h2>${ing.map((g,gi)=>`${g.group?`<h4>${esc(g.group)}</h4>`:""}<ul class="ing">${g.items.map((x,xi)=>`<li><label><input type="checkbox" data-k="${gi}-${xi}"><span>${esc(scaleLine(x,k))}</span></label></li>`).join("")}</ul>`).join("")}</div>
+      <div><h2>Fremgangsmåde</h2>${st.map(g=>`${g.group?`<h4>${esc(g.group)}</h4>`:""}<ol class="stp">${g.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`).join("")}
+      ${u?`<p class="src">Kilde: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(i.site||host(u))}</a></p>`:""}</div>`
+      :`<div class="none" style="grid-column:1/-1">Der er ikke lagt ingredienser og fremgangsmåde ind endnu. Tryk på blyanten øverst for at tilføje dem.${u?` Den oprindelige opskrift: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(i.site||host(u))}</a>`:""}</div>`}</div>`;
+}
+function openView(id){viewId=id;viewServ=null;renderView();$("view").hidden=false;$("view").scrollTop=0;document.body.style.overflow="hidden";if(location.hash!=="#"+id)try{history.replaceState(null,"","#"+id)}catch{location.hash=id}$("vBack").focus()}
+function closeView(){if(!viewId)return;const id=viewId;viewId=null;$("view").hidden=true;document.body.style.overflow="";try{history.replaceState(null,"",location.pathname+location.search)}catch{}document.querySelector(`.card[data-id="${CSS.escape(id)}"] h3 button`)?.focus()}
+$("vBack").addEventListener("click",closeView);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&viewId&&!$("dlg").open&&!$("delDlg").open)closeView()});
+$("vMain").addEventListener("click",e=>{const it=items.find(x=>x.id===viewId);if(!it)return;const b=+it.servings,c=viewServ??b;if(e.target.id==="sMinus"&&c>1){viewServ=c-1;renderView()}if(e.target.id==="sPlus"){viewServ=c+1;renderView()}});
+$("vEdit").addEventListener("click",()=>{const it=items.find(x=>x.id===viewId);if(it)openForm(it)});
+$("vFav").addEventListener("click",async()=>{const it=items.find(x=>x.id===viewId);if(!it||!db)return;try{await db.doc("recipes/"+it.id).update({fav:!it.fav})}catch{toast("Kunne ikke gemme")}});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&items.some(x=>x.id===h))openView(h);else if(!h)closeView()});
+const toText=gs=>(gs||[]).filter(g=>g.items?.length).map(g=>(g.group?"# "+g.group+"\n":"")+g.items.join("\n")).join("\n");
+const fromText=t=>{const out=[];let cur=null;for(let l of t.split(/\r?\n/)){l=l.trim();if(!l)continue;if(l.startsWith("#")){cur={group:l.replace(/^#+\s*/,""),items:[]};out.push(cur)}else{if(!cur){cur={group:"",items:[]};out.push(cur)}cur.items.push(l.replace(/^(\d+[.)]|[-*•])\s+/,""))}}return out.filter(g=>g.items.length)};
+const cats=()=>{const s=new Set(BASE);items.forEach(i=>i.category&&s.add(i.category));return[...s]};
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2600)}
+
+function render(){
+  const cs=cats();
+  if(cat!=="Alle"&&!cs.includes(cat))cat="Alle";
+  $("tabs").innerHTML=["Alle",...cs].map(c=>{const n=c==="Alle"?items.length:items.filter(i=>i.category===c).length;return `<button data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}<small>${n}</small></button>`}).join("");
+  const q=$("q").value.trim().toLowerCase(),fav=$("favOnly").checked,srt=$("sort").value;
+  let list=items.filter(i=>(cat==="Alle"||i.category===cat)&&(!fav||i.fav)&&(!q||(i.title+" "+i.site+" "+i.note+" "+i.category).toLowerCase().includes(q)));
+  list.sort(srt==="new"?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>a.title.localeCompare(b.title,"da"));
+  $("grid").innerHTML=list.map(i=>{const m=[i.total?fmtMin(i.total):"",i.servings?`${i.servings} pers.`:""].filter(Boolean).join(" · ");return `<article class="card" data-id="${esc(i.id)}">
+    <span class="cat">${esc(i.category)}</span>
+    <h3><button data-a="view">${esc(i.title)}</button></h3>
+    <span class="site">${esc(m||(hasBody(i)?"":"Mangler indhold – tryk redigér"))}</span>
+    ${i.note?`<p class="note">${esc(i.note)}</p>`:""}
+    <div class="row">
+      <button class="ib${i.fav?" on":""}" data-a="fav" aria-label="${i.fav?"Fjern fra favoritter":"Markér som favorit"}" aria-pressed="${!!i.fav}">${ic.star.replace("FILL",i.fav?"currentColor":"none")}</button>
+      <button class="ib" data-a="edit" aria-label="Redigér">${ic.edit}</button>
+    </div></article>`}).join("");
+  if(viewId)renderView();
+  $("count").textContent=loaded?`${items.length} opskrifter i ${cs.filter(c=>items.some(i=>i.category===c)).length} kategorier`:"Henter opskrifter…";
+  $("shown").textContent=loaded?`Viser ${list.length}`:"";
+  const em=$("empty");em.hidden=!loaded||list.length>0;em.textContent=items.length?"Ingen opskrifter matcher.":"Ingen opskrifter endnu – tryk Tilføj opskrift.";
+}
+
+function fillCats(sel){$("fCat").innerHTML=cats().map(c=>`<option${c===sel?" selected":""}>${esc(c)}</option>`).join("")+`<option value="__new">+ Ny kategori…</option>`;$("newCatL").hidden=true}
+
+function openForm(it){
+  if(!db){toast("Kan ikke gemme lige nu – prøv at genindlæse siden.");return}
+  editId=it?it.id:null;
+  $("dlgTitle").textContent=it?"Redigér opskrift":"Tilføj opskrift";
+  $("fUrl").value=it?it.url:"";$("fTitle").value=it?it.title:"";$("fNote").value=it?.note||"";$("fNewCat").value="";
+  $("aUrl").value="";$("aFile").value="";$("aText").value="";$("aStat").hidden=true;autoCook=null;
+  $("fServ").value=it?.servings||"";$("fPrep").value=it?.prep||"";$("fTotal").value=it?.total||"";$("fIng").value=toText(it?.ingredients);$("fSteps").value=toText(it?.steps);
+  fillCats(it?it.category:(cat!=="Alle"?cat:BASE[0]));
+  $("fDel").hidden=!it;$("fErr").hidden=true;
+  $("dlg").showModal();(it?$("fTitle"):$("fUrl")).focus();
+}
+
+async function put(it){await db.doc("recipes/"+it.id).set(it)}
+const newId=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+$("fCat").addEventListener("change",()=>{const n=$("fCat").value==="__new";$("newCatL").hidden=!n;if(n)$("fNewCat").focus()});
+$("fCancel").addEventListener("click",()=>$("dlg").close());
+$("fUrl").addEventListener("change",()=>{const u=norm($("fUrl").value);if(!$("fTitle").value&&u){try{const p=new URL(u).pathname.split("/").filter(Boolean).pop()||"";const t=decodeURIComponent(p).replace(/\.(html?|php)$/,"").replace(/[-_]+/g," ").replace(/\b(opskrift|recipe)\b/gi,"").trim();if(t)$("fTitle").value=t[0].toUpperCase()+t.slice(1)}catch{}}});
+$("frm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const url=norm($("fUrl").value),err=$("fErr");
+  if(url&&!safe(url)){err.textContent="Linket skal starte med https://";err.hidden=false;return}
+  const dup=url&&items.find(i=>norm(i.url)===url&&i.id!==editId);
+  if(dup){err.textContent=`Den findes allerede: ${dup.title}`;err.hidden=false;return}
+  let c=$("fCat").value;if(c==="__new"){c=$("fNewCat").value.trim();if(!c){err.textContent="Skriv et navn til den nye kategori";err.hidden=false;return}}
+  const old=items.find(i=>i.id===editId);
+  const n=id=>{const v=parseInt($(id).value,10);return v>0?v:null};
+  const it={...(old||{}),id:editId||newId(),url,title:$("fTitle").value.trim(),category:c,site:host(url),note:$("fNote").value.trim(),fav:old?.fav||false,added:old?.added||Date.now(),
+    servings:n("fServ"),prep:n("fPrep"),total:n("fTotal"),cook:old&&n("fTotal")===old.total&&n("fPrep")===old.prep?old.cook??null:autoCook,ingredients:fromText($("fIng").value),steps:fromText($("fSteps").value)};
+  $("fSave").disabled=true;
+  try{await put(it);$("dlg").close();toast(old?"Opskrift opdateret":"Opskrift tilføjet");if(!old&&cat!=="Alle"&&cat!==c){cat=c;saveView();render()}}
+  catch(x){err.textContent="Kunne ikke gemme: "+(x?.message||x);err.hidden=false}
+  finally{$("fSave").disabled=false}
+});
+$("fDel").addEventListener("click",()=>{const it=items.find(i=>i.id===editId);if(!it)return;$("delTxt").textContent=`»${it.title}« fjernes fra siden. Bogmærket i din browser røres ikke.`;$("delDlg").returnValue="";$("delDlg").showModal()});
+$("delDlg").addEventListener("close",async()=>{if($("delDlg").returnValue!=="yes")return;try{await db.doc("recipes/"+editId).delete();$("dlg").close();toast("Opskrift slettet")}catch(x){toast("Kunne ikke slette: "+(x?.message||x))}});
+
+$("grid").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const it=items.find(i=>i.id===b.closest(".card").dataset.id);if(!it)return;
+  if(b.dataset.a==="edit")openForm(it);
+  if(b.dataset.a==="view")openView(it.id);
+  if(b.dataset.a==="fav"){if(!db)return toast("Kan ikke gemme lige nu");try{await db.doc("recipes/"+it.id).update({fav:!it.fav})}catch(x){toast("Kunne ikke gemme")}}
+});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;cat=b.dataset.c;saveView();render()});
+$("q").addEventListener("input",render);
+$("favOnly").addEventListener("change",()=>{saveView();render()});
+$("sort").addEventListener("change",()=>{saveView();render()});
+$("addBtn").addEventListener("click",()=>openForm(null));
+
+/* Hent automatisk: link (uden AI) eller fil/tekst (med AI) via serveren */
+let autoCook=null,aiOn=false;
+const stat=t=>{const e=$("aStat");e.textContent=t;e.hidden=!t};
+function applyRecipe(r){
+  const set=(id,v)=>{if(v!=null&&v!=="")$(id).value=v};
+  set("fTitle",r.title);if(r.url&&safe(r.url))$("fUrl").value=r.url;
+  set("fServ",r.servings);set("fPrep",r.prep);set("fTotal",r.total||((+r.prep||0)+(+r.cook||0))||"");
+  $("fIng").value=toText(r.ingredients);$("fSteps").value=toText(r.steps);
+  if(r.timeNote&&!$("fNote").value)$("fNote").value=r.timeNote;
+  autoCook=+r.cook||null;
+  if(r.category){const c=String(r.category).trim();if(cats().includes(c))fillCats(c);else{fillCats();$("fCat").value="__new";$("newCatL").hidden=false;$("fNewCat").value=c}}
+}
+async function runImport(fd,btn){
+  fd.append("categories",cats().join("|"));
+  btn.disabled=true;
+  try{
+    const r=await fetch("api/import",{method:"POST",body:fd});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.detail||("HTTP "+r.status));
+    const dup=j.url&&items.find(i=>norm(i.url)===norm(j.url)&&i.id!==editId);
+    applyRecipe(j);
+    stat(dup?`Udfyldt – men du har den allerede: ${dup.title}`:"Udfyldt – tjek felterne og tryk Gem.");
+  }catch(x){stat("Det lykkedes ikke: "+(x?.message||x))}
+  finally{btn.disabled=false}
+}
+$("aUrlGo").addEventListener("click",()=>{const u=$("aUrl").value.trim();if(!u)return stat("Indsæt et link først.");stat(aiOn?"Henter opskriften… (op til et minut)":"Henter opskriften…");const fd=new FormData();fd.append("url",u);runImport(fd,$("aUrlGo"))});
+$("aUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("aUrlGo").click()}});
+$("aGo").addEventListener("click",()=>{const f=$("aFile").files[0],t=$("aText").value.trim();if(!f&&!t)return stat("Vælg en fil eller indsæt tekst.");stat("Læser opskriften… (op til et minut)");const fd=new FormData();if(f)fd.append("file",f);if(t)fd.append("text",t);runImport(fd,$("aGo"))});
+
+render();
+(async()=>{
+  const api=async(m,path,body)=>{const r=await fetch("api/"+path,{method:m,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("HTTP "+r.status));return j};
+  async function refresh(){const first=!loaded;items=await api("GET","recipes");loaded=true;render();const h=location.hash.slice(1);if(first&&h&&items.some(x=>x.id===h))openView(h)}
+  const id=p=>encodeURIComponent(p.split("/")[1]);
+  db={doc:p=>({set:async d=>{await api("PUT","recipes/"+id(p),d);await refresh()},update:async d=>{await api("PATCH","recipes/"+id(p),d);await refresh()},delete:async()=>{await api("DELETE","recipes/"+id(p));await refresh()}})};
+  try{await refresh()}catch(x){$("count").textContent="Kunne ikke hente opskrifterne: "+(x?.message||x)}
+  try{aiOn=!!(await api("GET","config")).ai;$("aiBox").hidden=!aiOn}catch{}
+  addEventListener("focus",()=>{if(!$("dlg").open)refresh().catch(()=>{})});
+})();
+}
+</script>
+</body>
+</html>

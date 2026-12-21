@@ -1,0 +1,38 @@
+[
+ {
+  "id": "example1",
+  "title": "Agurkesalat",
+  "category": "Tilbehør & saucer",
+  "url": "",
+  "site": "",
+  "note": "Example recipe – replace with your own",
+  "fav": false,
+  "added": 0,
+  "servings": 4,
+  "prep": 5,
+  "cook": null,
+  "total": 20,
+  "ingredients": [
+   {
+    "group": "",
+    "items": [
+     "1 agurk i meget tynde skiver",
+     "1/2 tsk groft salt",
+     "4 spsk sukker",
+     "4 spsk lagereddike",
+     "friskkværnet peber"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "group": "",
+    "items": [
+     "Vend agurken med salt og lad den stå 5 min.",
+     "Tilsæt sukker, eddike og peber og rør godt.",
+     "Lad salaten trække mindst 10 min og smag til."
+    ]
+   }
+  ]
+ }
+]

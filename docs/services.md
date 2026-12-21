@@ -25,6 +25,7 @@ Upgraded in December 2026 from an i7-8700K with a dedicated Nvidia Tesla P4 for 
 | Netdata | Monitoring | |
 | Tailscale | Remote access | |
 | AdGuard Home | DNS | Own IP on the server network |
+| Opskrifter | Recipe collection | Built by me: FastAPI + SQLite, import from links, portion scaling. LAN/VPN only. [Code](../docker/unraid/opskrifter) |
 
 ### Storage layout: hardlinks instead of copies
 
